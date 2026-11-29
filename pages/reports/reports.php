@@ -28,11 +28,11 @@
       <a href="/accounting-reports" class="rp-card rp-info">
         <div class="rp-top">
           <span class="rp-icon"><i class="icon-base ti tabler-receipt-dollar"></i></span>
-          <span class="rp-count">4 reports</span>
+          <span class="rp-count">5 reports</span>
         </div>
         <h5 class="rp-title">Accounting Reports</h5>
         <div class="rp-chips">
-          <span>Ledger</span><span>Transactions Summary</span><span>Transactions Detail</span><span>Payable &amp; Receivable</span>
+          <span>Ledger</span><span>Transactions Summary</span><span>Transactions Detail</span><span>Daily Cash Flow</span><span>Payable &amp; Receivable</span>
         </div>
         <span class="rp-open">Open<i class="icon-base ti tabler-arrow-right"></i></span>
       </a>
