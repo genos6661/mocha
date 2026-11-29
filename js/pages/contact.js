@@ -122,28 +122,6 @@ document.addEventListener("DOMContentLoaded", function () {
         allowClear: true
     });
 
-    $('#negaraEdit').select2({
-        dropdownParent: $('#modalEdit'),
-        ajax: {
-          url: url_api + '/profile/negara/select2',
-          dataType: 'json',
-          headers: {
-            "X-Client-Domain": myDomain
-          },
-          delay: 250,
-          data: function (params) {
-            return {
-              search: params.term
-            };
-          },
-          processResults: function (data) {
-            return {
-              results: data.results
-            };
-          }
-        },
-        placeholder: 'Choose Country'
-    });
 
     function initOccupationSelect2($select, dropdownParent) {
         $select.select2({
@@ -181,7 +159,6 @@ document.addEventListener("DOMContentLoaded", function () {
         occupationData = data;
 
         initOccupationSelect2($('#pekerjaan'), '#modalTambah');
-        initOccupationSelect2($('#pekerjaanEdit'), '#modalEdit');
     });
 
     $('#modalTambah').on('shown.bs.modal', function (e) {
@@ -189,6 +166,13 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+
+// setelah Edit kontak tersimpan (js/pages/contact-edit.js): muat ulang tabel
+window.afterContactSaved = function () {
+    offset = 0;
+    table.clear().draw();
+    loadMoreData();
+};
 
 function getUrlParams() {
     const params = new URLSearchParams(window.location.search);
@@ -438,6 +422,7 @@ function initEvents() {
                 $('#teleponDetail').text(data.telepon);
                 $('#alamatDetail').text(data.alamat);
                 $('#idDetail').text(data.id);
+                ContactIds.showDetail(data.noindex);
                 $('#emailDetail').text(data.email);
                 $('#pekerjaanDetail').text(data.pekerjaan);
                 $('#negaraDetail').text(data.nama_int_negara);
@@ -484,71 +469,6 @@ function initEvents() {
     });
 }
 
-function loadPaspor(noindex, containerSelector = '#pasporDetail') {
-    const url = `${url_api}/profile/paspor/${noindex}`;
-
-    const xhr = new XMLHttpRequest();
-
-    xhr.open('GET', url, true);
-    xhr.responseType = 'blob';
-
-    xhr.setRequestHeader('Authorization', `Bearer ${window.token}`);
-    xhr.setRequestHeader('X-Client-Domain', myDomain);
-
-    xhr.onload = function () {
-        if (xhr.status === 200) {
-            const blob = xhr.response;
-            const contentType = xhr.getResponseHeader('Content-Type') || '';
-            $(containerSelector).removeClass('d-none');
-
-            if (contentType.startsWith('image/')) {
-                const imgURL = URL.createObjectURL(blob);
-                $(containerSelector).html(`
-                    <img
-                        src="${imgURL}"
-                        alt="Passport Photo"
-                        class="cursor-pointer"
-                        style="max-width:100%; max-height:100%; border-radius: 10px; object-fit:contain;"
-                    >
-                `);
-
-            } else if (contentType.includes('application/pdf')) {
-                const pdfURL = URL.createObjectURL(blob);
-
-                $(containerSelector).html(`
-                    <iframe
-                        src="${pdfURL}"
-                        style="width:100%;height:600px;border:none;border-radius:8px;">
-                    </iframe>
-                `);
-
-            } else {
-                $(containerSelector).html(`
-                    <p class="text-muted text-center">
-                        Format file tidak dikenali.
-                    </p>
-                `);
-            }
-        } else {
-            $(containerSelector).addClass('d-none');
-            $(containerSelector).html(`
-                <p class="text-danger text-center">
-                    File paspor tidak ditemukan.
-                </p>
-            `);
-        }
-    };
-
-    xhr.onerror = function () {
-        $(containerSelector).html(`
-            <p class="text-danger text-center">
-                Gagal memuat file paspor.
-            </p>
-        `);
-    };
-
-    xhr.send();
-}
 
 function uploadFotoPaspor(file, namaFoto) {
     return new Promise((resolve, reject) => {
@@ -576,9 +496,6 @@ function uploadFotoPaspor(file, namaFoto) {
     });
 }
 
-$('#pasporEditView').on('click', function () {
-  console.log('delete photo on progress');
-});
 
 $('#sbmFilter').click(function (e) {
   e.preventDefault();
@@ -607,95 +524,6 @@ $('#sbmFilter').click(function (e) {
   $('#modalFilter').modal('hide');
 });
 
-//modal
-const modalEdit = document.getElementById('modalEdit')
-modalEdit.addEventListener('shown.bs.modal', event => {
-    Loading.standard({
-        backgroundColor: 'rgba(' + window.Helpers.getCssVar('black-rgb') + ', 0.5)',
-        svgSize: '0px'
-    });
-    let customSpinnerHTML = `
-          <div class="sk-wave mx-auto">
-              <div class="sk-rect sk-wave-rect"></div>
-              <div class="sk-rect sk-wave-rect"></div>
-              <div class="sk-rect sk-wave-rect"></div>
-              <div class="sk-rect sk-wave-rect"></div>
-              <div class="sk-rect sk-wave-rect"></div>
-          </div>
-    `;
-    let notiflixBlock = document.querySelector('.notiflix-loading');
-    notiflixBlock.innerHTML = customSpinnerHTML;
-    const button = event.relatedTarget
-    const id = button.getAttribute('data-id')
-    $('#modalEdit').find('input, textarea').val('').prop('checked', false);
-
-    $.ajax({
-        url: url_api + `/profile/id/` + id,
-        type: 'GET',
-        dataType: 'json',
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${window.token}`,
-            "X-Client-Domain": myDomain
-        },
-        success: function(response) {            
-            const tgl = new Date(response.tanggal_lahir);
-
-            const formatted =
-              tgl.getFullYear() + '-' +
-              String(tgl.getMonth() + 1).padStart(2, '0') + '-' +
-              String(tgl.getDate()).padStart(2, '0');
-
-            $('#idEdit').val(id);
-            $('#kodeEdit').text('#' + response.kode);
-            $('#kodeEditVal').val(response.kode);
-            $('#tipeEdit').val(response.tipe_kontak);
-            $('#id_typeEdit').val(response.jenis_id);
-            $('#namaEdit').val(response.nama);
-            $('#alamatEdit').val(response.alamat);
-            $('#teleponEdit').val(response.telepon);
-            $('#emailEdit').val(response.email);
-            $('#negaraEdit').val(response.negara);
-            $('#idNumberEdit').val(response.id);
-            $('#rekeningEdit').val(response.rekening);
-            $('#tempat_lahirEdit').val(response.tempat_lahir);
-            $('#tanggal_lahirEdit').val(formatted);
-            $('#pelangganEdit').prop('checked', response.pelanggan == 1);
-            $('#vendorEdit').prop('checked', response.vendor == 1);
-            $('#karyawanEdit').prop('checked', response.karyawan == 1);
-            $('#memberEdit').prop('checked', response.member == 1);
-
-            if (response.negara && response.negara != '') {
-                const option = new Option(response.negara + ' - ' + response.nama_negara, response.negara, true, true);
-                $('#negaraEdit').append(option).trigger('change');
-            }
-
-            if (response.pekerjaan && response.pekerjaan != '') {
-                const option = new Option(response.pekerjaan, response.pekerjaan, true, true);
-                $('#pekerjaanEdit').append(option).trigger('change');
-            }
-
-            if (response.jk == 'F') {
-                $('#femaleEdit').prop('checked', true);
-            } else if (response.jk == 'M') {
-                $('#maleEdit').prop('checked', true);
-            }
-
-            loadPaspor(response.noindex, '#modalEdit #pasporEditView');
-
-            $('#modalEdit').modal('show');
-            if (document.querySelector(`.notiflix-loading`)) {
-                Loading.remove();
-            }
-        },
-        error: function(xhr, status, error) {
-            notif.fire({
-              icon: 'error',
-              text: xhr.responseJSON.message
-            });
-        }
-    });
-});
 
 $('#resetFilter').click(function (e) {
   e.preventDefault();
@@ -716,111 +544,6 @@ modalHapus.addEventListener('shown.bs.modal', event => {
 });
 
 
-// ~~~~~~~~~~~~~~~~~~~~ proses
-$('#sbmEdit').click(async function (e) {
-    Loading.standard({
-        backgroundColor: 'rgba(' + window.Helpers.getCssVar('black-rgb') + ', 0.5)',
-        svgSize: '0px'
-    });
-    let customSpinnerHTML = `
-          <div class="sk-wave mx-auto">
-              <div class="sk-rect sk-wave-rect"></div>
-              <div class="sk-rect sk-wave-rect"></div>
-              <div class="sk-rect sk-wave-rect"></div>
-              <div class="sk-rect sk-wave-rect"></div>
-              <div class="sk-rect sk-wave-rect"></div>
-          </div>
-    `;
-    let notiflixBlock = document.querySelector('.notiflix-loading');
-    notiflixBlock.innerHTML = customSpinnerHTML;
-    e.preventDefault(); 
-    const id = $('#idEdit').val();
-
-    let idFoto;
-    const fotoFile = $('#pasporEdit')[0].files[0];  
-
-    if (fotoFile) {
-        try {
-            const namaFoto = id;
-            const fotoResponse = await uploadFotoPaspor(fotoFile, namaFoto);
-            idFoto = fotoResponse.fileId;
-        } catch (err) {
-            notif.fire({
-                icon: 'error',
-                text: err.message || 'Gagal upload paspor'
-            });
-            if (document.querySelector(`.notiflix-loading`)) {
-                Loading.remove();
-            }
-            return;
-        }
-    }
-
-    isFemale = $('#femaleEdit');
-    if (isFemale.prop('checked')) {
-      jk = 'F';
-    } else {
-      jk = 'M';
-    }
-  
-    const formData = {
-        kode: $('#kodeEditVal').val(),
-        nama: $('#namaEdit').val(),
-        alamat: $('#alamatEdit').val(),
-        telepon: $('#teleponEdit').val(),
-        email: $('#emailEdit').val(),
-        negara: $('#negaraEdit').val(),
-        id: $('#idNumberEdit').val(),
-        pekerjaan: $('#pekerjaanEdit').val(),
-        jk: jk,
-        tipe: $('#tipeEdit').val(),
-        id_type: $('#id_typeEdit').val(),
-        rekening: $('#rekeningEdit').val(),
-        tempat_lahir: $('#tempat_lahirEdit').val(),
-        tanggal_lahir: $('#tanggal_lahirEdit').val(),
-        pelanggan: $('#pelangganEdit').is(':checked') ? 1 : 0,
-        vendor: $('#vendorEdit').is(':checked') ? 1 : 0,
-        karyawan: $('#karyawanEdit').is(':checked') ? 1 : 0,
-        member: $('#memberEdit').is(':checked') ? 1 : 0,
-        id_foto: idFoto || id
-    };
-
-  $.ajax({
-    url: url_api + '/profile/' + id,
-    type: 'PUT',
-    contentType: 'application/json',
-    headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${window.token}`,
-        "X-Client-Domain": myDomain
-    },
-    data: JSON.stringify(formData), 
-    success: function (response) {
-        $('#modalEdit .modal-body').find('input, select, textarea').val('').prop('checked', false).prop('selected', false);
-        notif.fire({
-          icon: 'success',
-          text: response.message
-        }).then((result) => {
-            offset = 0;
-            table.clear().draw();
-            loadMoreData();
-        });
-        $('#modalEdit').modal('hide');
-        if (document.querySelector(`.notiflix-loading`)) {
-            Loading.remove();
-        }
-    },
-    error: function (xhr, status, error) {
-        notif.fire({
-          icon: 'error',
-          text: xhr.responseJSON.message
-        });
-        if (document.querySelector(`.notiflix-loading`)) {
-            Loading.remove();
-        }
-    },
-  });
-});
 
 $('#sbmHapus').click(function (e) {
     Loading.standard({

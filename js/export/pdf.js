@@ -24,7 +24,10 @@ async function exportToPDF({
     // Array of { heading, body, foot, columnStyles } to render as separate
     // stacked tables (e.g. one per account in a Ledger report). When
     // provided, `data`/`keys`/`bodyBuilder`/`footer` are ignored.
-    sections = null
+    sections = null,
+
+    // true: open the PDF with the print dialog instead of downloading it
+    autoPrint = false
 
 } = {}) {
   const hasSections = Array.isArray(sections) && sections.length > 0;
@@ -399,5 +402,10 @@ async function exportToPDF({
     doc.putTotalPages("{total_pages_count_string}");
   }
 
-  doc.save(filename);
+  if (autoPrint) {
+    doc.autoPrint();
+    window.open(doc.output("bloburl"), "_blank");
+  } else {
+    doc.save(filename);
+  }
 }

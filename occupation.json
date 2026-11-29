@@ -156,6 +156,86 @@
         "text": " Driver / Pengemudi"
     },
     {
+        "id": " Government Official",
+        "text": " Government Official / Pejabat Pemerintah"
+    },
+    {
+        "id": " Civil Servant",
+        "text": " Civil Servant / Pegawai Negeri Sipil (PNS)"
+    },
+    {
+        "id": " President / Minister",
+        "text": " President / Minister / Presiden / Menteri"
+    },
+    {
+        "id": " Regional Head",
+        "text": " Governor / Regent / Mayor / Gubernur / Bupati / Wali Kota"
+    },
+    {
+        "id": " Village Head",
+        "text": " Village Head / Kepala Desa"
+    },
+    {
+        "id": " Legislator",
+        "text": " Legislator / Anggota DPR, DPD, DPRD"
+    },
+    {
+        "id": " Political Party Official",
+        "text": " Political Party Official / Pengurus Partai Politik"
+    },
+    {
+        "id": " Judge",
+        "text": " Judge / Hakim"
+    },
+    {
+        "id": " Prosecutor",
+        "text": " Prosecutor / Jaksa"
+    },
+    {
+        "id": " Law Enforcement Investigator",
+        "text": " Law Enforcement Investigator / Penyidik (KPK, Polri, Kejaksaan)"
+    },
+    {
+        "id": " Senior Police Officer",
+        "text": " Senior Police Officer / Perwira Polisi"
+    },
+    {
+        "id": " Military Officer",
+        "text": " Military Officer / Perwira TNI"
+    },
+    {
+        "id": " State-Owned Enterprise Executive",
+        "text": " State-Owned Enterprise Director / Commissioner / Direksi, Komisaris BUMN / BUMD"
+    },
+    {
+        "id": " Tax / Customs Officer",
+        "text": " Tax / Customs Officer / Petugas Pajak, Bea Cukai"
+    },
+    {
+        "id": " Government Auditor",
+        "text": " Government Auditor / Auditor Pemerintah (BPK, BPKP)"
+    },
+    {
+        "id": " Central Bank / Regulator Official",
+        "text": " Central Bank / Financial Regulator Official / Pejabat BI, OJK, LPS"
+    },
+    {
+        "id": " Diplomat",
+        "text": " Diplomat / Diplomat"
+    },
+    {
+        "id": " Foreign Government Official",
+        "text": " Foreign Government Official / Pejabat Pemerintah Asing"
+    },
+    {
+        "id": " International Organization Official",
+        "text": " International Organization Official / Pejabat Organisasi Internasional"
+    },
+    {
+        "id": " Family / Close Associate of PEP",
+        "text": " Family / Close Associate of PEP / Keluarga atau Rekan Dekat Pejabat (PEP)"
+    },
+    {
         "id": " Others",
         "text": " Others / Lainnya"
     }

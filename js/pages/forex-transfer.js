@@ -1305,7 +1305,7 @@ $('#sbmTambah').click(function (e) {
       "X-Client-Domain": myDomain,
       "Authorization": `Bearer ${window.token}`
     },
-    data: JSON.stringify(data),
+    data: JSON.stringify({ ...data, tz: new Date().getTimezoneOffset() }), // zona PC; jamnya dari server
     success: function (response) {
       // jenis transfer kembali ke bawaan HTML (radio tidak boleh dikosongkan nilainya)
       $('#modalTambah .modal-body').find('input, textarea').each(function () {

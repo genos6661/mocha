@@ -479,3 +479,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* New Transaction: tombol New Contact dan Edit Contact berbagi lebar kolom; kata "Contact" disembunyikan saat berbagi (layar md ke atas) */
+@media (min-width: 768px) {
+  .kontak-actions.has-edit .kontak-extra { display: none; }
+}

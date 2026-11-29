@@ -41,6 +41,7 @@ $dispatcher = FastRoute\simpleDispatcher(function(FastRoute\RouteCollector $r) {
     $r->addRoute('GET', '/lkpe', 'pages/reports/bi-reports/lkpe.php');
     $r->addRoute('GET', '/ledger', 'pages/reports/accounting-reports/ledger.php');
     $r->addRoute('GET', '/debt-aging', 'pages/reports/accounting-reports/debt-aging.php');
+    $r->addRoute('GET', '/cash-flow', 'pages/reports/accounting-reports/cash-flow.php');
     $r->addRoute('GET', '/logs-report', 'pages/reports/other-reports/logs-report.php');
     $r->addRoute('GET', '/transactions-summary', 'pages/reports/other-reports/transactions-summary.php');
     $r->addRoute('GET', '/transactions-detail', 'pages/reports/other-reports/transactions-detail.php');

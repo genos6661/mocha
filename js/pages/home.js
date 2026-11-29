@@ -296,7 +296,7 @@ function AnnualBarChart(arrayTransaksi, arrayNilai, highlightData) {
 
   const earningReportBarChartOpt = {
     chart: {
-      height: 231,
+      height: '100%', // mengisi sisa tinggi kartu (lihat .dash-chart-fill di dashboard.css)
       parentHeightOffset: 0,
       type: 'bar',
       toolbar: { show: false }

@@ -197,7 +197,7 @@ $(document).ready(function () {
     $.ajax({
       url: url_api + '/guide/pay', type: 'POST', headers: headers(),
       data: JSON.stringify({
-        guide: first.guide, ids: [...selected], tanggal: $('#payTanggal').val(),
+        guide: first.guide, ids: [...selected], tanggal: $('#payTanggal').val(), tz: new Date().getTimezoneOffset(),
         akunKas: $('#payKas').val(), akunLawan: $('#payBeban').val(), deskripsi: $('#payDeskripsi').val()
       })
     })

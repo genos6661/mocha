@@ -235,6 +235,7 @@ if ($nowHour >= 15) {
 </div>
 
 <?php $kontakReturn = '#modalTransaksiBaru'; $kontakSaveId = 'sbmTambah'; include __DIR__ . '/../_modal-kontak-baru.php'; ?>
+<?php $kontakEditReturn = '#modalTransaksiBaru'; include __DIR__ . '/../_modal-kontak-edit.php'; ?>
 
 <!-- modal transaksi baru -->
 <div class="modal fade animate__animated animate__fadeInUp" id="modalTransaksiBaru" data-bs-keyboard="false" data-bs-backdrop="static">
@@ -258,11 +259,20 @@ if ($nowHour >= 15) {
               <select id="kontak" class="form-select"></select>
             </div>
             <div class="col-md-4 mb-3 d-flex flex-column">
-              <label for="btnKontakBaru" class="form-label">Or Add New Contact</label>
-              <button id="btnKontakBaru" class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#modalKontakBaru" data-bs-dismiss="modal">
-                <i class="icon-base ti tabler-user-plus icon-sm me-2"></i>New Contact
-              </button>
+              <label for="btnKontakBaru" class="form-label" id="kontakActionsLabel">Or Add New Contact</label>
+              <div class="d-flex gap-2 kontak-actions" id="kontakActions">
+                <button id="btnKontakBaru" class="btn btn-outline-primary flex-fill" data-bs-toggle="modal" data-bs-target="#modalKontakBaru" data-bs-dismiss="modal">
+                  <i class="icon-base ti tabler-user-plus icon-sm me-2"></i>New<span class="kontak-extra"> Contact</span>
+                </button>
+                <button id="btnKontakEdit" type="button" class="btn btn-outline-primary flex-fill d-none" data-bs-toggle="modal" data-bs-target="#modalEdit" data-bs-dismiss="modal" data-id="">
+                  <i class="icon-base ti tabler-user-edit icon-sm me-2"></i>Edit<span class="kontak-extra"> Contact</span>
+                </button>
+              </div>
             </div>
+          </div>
+          <div class="alert d-none mb-3" id="riskAlert" role="alert">
+            <div class="fw-semibold mb-1"><i class="icon-base ti tabler-alert-triangle icon-sm me-1"></i><span id="riskAlertTitle"></span></div>
+            <ul class="mb-0 ps-4" id="riskAlertList"></ul>
           </div>
           <div class="row">
             <div class="col-md mb-3">
@@ -322,6 +332,9 @@ if ($nowHour >= 15) {
             <span class="mf-total-label">Total</span>
             <input type="text" class="total form-control text-end" readonly>
           </div>
+        </div>
+        <div class="alert alert-danger d-none mt-3 mb-0" id="riskTxAlert" role="alert">
+          <i class="icon-base ti tabler-alert-triangle icon-sm me-1"></i><span id="riskTxAlertText"></span>
         </div>
       </div>
 
@@ -418,5 +431,7 @@ if ($nowHour >= 15) {
 <script src="js/table-render.js?v=<?= filemtime(__DIR__ . '/../../js/table-render.js') ?>" type="text/javascript"></script>
 <script src="js/pages/transaction.js" type="text/javascript"></script>
 <script src="js/pages/contact-new.js" type="text/javascript"></script>
+<script src="js/pages/contact-ids.js?v=<?= filemtime(__DIR__ . '/../../js/pages/contact-ids.js') ?>" type="text/javascript"></script>
+<script src="js/pages/contact-edit.js?v=<?= filemtime(__DIR__ . '/../../js/pages/contact-edit.js') ?>" type="text/javascript"></script>
 <script src="js/pages/guide-rate.js?v=<?= filemtime(__DIR__ . '/../../js/pages/guide-rate.js') ?>" type="text/javascript"></script>
 <script src="js/pages/direct-transaction.js?v=<?= filemtime(__DIR__ . '/../../js/pages/direct-transaction.js') ?>" type="text/javascript"></script>

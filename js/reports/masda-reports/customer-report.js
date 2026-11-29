@@ -32,11 +32,15 @@ const keys = [
   "nilai_transaksi"
 ];
 
-// risk = 'blacklist' | 'greylist' dari API (negara berisiko tinggi); kosong untuk negara lain
-const RISK_LABEL = { blacklist: 'Black List', greylist: 'Grey List' };
-const riskBadges = risk => (risk
-  ? `<span class="badge bg-label-danger me-1">High Risk</span><span class="badge ${risk === 'blacklist' ? 'bg-danger' : 'bg-secondary'}">${RISK_LABEL[risk]}</span>`
+// risk_level ('critical' | 'high' | 'medium' | 'clear') dan risk_alerts [{ code, source, text, label }] dari API (mocha_api/utils/compliance.js):
+// tiap alert menyebut sumbernya (DTTOT, Country, Occupation, Threshold). Critical dan high sama-sama tampil "High Risk".
+const RISK_TITLE = { critical: 'High Risk', high: 'High Risk', medium: 'Medium Risk' };
+const TAG_CLASS = { blacklist: 'bg-danger', dttot: 'bg-danger', greylist: 'bg-secondary', pep: 'bg-label-danger', pep_check: 'bg-label-warning', threshold: 'bg-warning', threshold_near: 'bg-label-warning' };
+const riskBadges = item => (RISK_TITLE[item.risk_level]
+  ? `<span class="badge ${item.risk_level === 'medium' ? 'bg-label-warning' : 'bg-label-danger'} me-1">${RISK_TITLE[item.risk_level]}</span>`
+    + item.risk_alerts.map(a => `<span class="badge ${TAG_CLASS[a.code] || 'bg-secondary'} me-1 mt-1" title="${a.label}">${a.text}</span>`).join('')
   : '');
+const riskText = item => (RISK_TITLE[item.risk_level] ? `${RISK_TITLE[item.risk_level]} - ${item.risk_alerts.map(a => a.text).join(', ')}` : '-');
 
 $(document).ready(function() {
     if(savedSetting) {
@@ -371,7 +375,7 @@ function loadData(reset = false) {
                 <td class="">${item.nama || ''}</td>
                 <td class="">${item.id || ''}</td>
                 <td class="text-center">${item.nama_int_negara || ''}</td>
-                <td class="text-center">${riskBadges(item.risk)}</td>
+                <td class="text-center">${riskBadges(item)}</td>
                 <td class="text-center">${item.pekerjaan || ''}</td>
                 <td class="text-center">${item.telepon || ''}</td>
                 <td class="">${item.alamat || ''}</td>
@@ -526,7 +530,7 @@ function buildExportRows(allData) {
     nama: item.nama || '-',
     id: item.id || '-',
     nama_int_negara: item.nama_int_negara || '-',
-    risk_label: item.risk ? `High Risk - ${RISK_LABEL[item.risk]}` : '-',
+    risk_label: riskText(item),
     pekerjaan: item.pekerjaan || '-',
     telepon: item.telepon || '-',
     alamat: item.alamat || '-',

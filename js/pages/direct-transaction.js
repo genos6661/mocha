@@ -3,6 +3,24 @@ $(document).ready(function () {
     $('#modalTransaksiBaru #kontak').trigger('focus');
   });
 
+  // tombol Edit Contact muncul setelah kontak dipilih (dan pengguna berizin edit_contact); data-id = kontak terpilih.
+  // Halaman ini hanya memuat izin kategori Transaction, jadi izin edit_contact diambil sendiri.
+  let canEditContact = false;
+  $.ajax({
+    url: url_api + '/role/role-permissions', data: { kode: 'edit_contact' },
+    headers: { "Authorization": `Bearer ${window.token}`, "X-Client-Domain": myDomain },
+    success: permissions => { canEditContact = Array.isArray(permissions) && permissions.includes('edit_contact'); $('#kontak').trigger('change'); }
+  });
+  $('#kontak').on('change', function () {
+    const id = $(this).val();
+    const canEdit = !!id && canEditContact;
+    $('#btnKontakEdit').toggleClass('d-none', !canEdit).attr('data-id', id || '');
+    $('#kontakActions').toggleClass('has-edit', canEdit);
+    $('#kontakActionsLabel').text(canEdit ? 'New / Edit Contact' : 'Or Add New Contact');
+    showRiskAlert(id);
+  });
+  $(document).on('change', 'input[name="tipeTrans"]', updateTxAlert);
+
   // Guide (opsional): pada mode "rate", mengganti guide menyesuaikan ulang rate semua baris
   GuideRate.bind($('#guideTrans'), $('#guideField'), {
     parent: $('#modalTransaksiBaru'),
@@ -213,6 +231,7 @@ function updateTotal() {
   }).format(total);
 
   $('.total').val(formattedTotal);
+  updateTxAlert();
 }
 
 function updateRates($selectForex, $inputRate, $inputJumlah, $inputSubtotal) {
@@ -268,24 +287,48 @@ function formatDate(date) {
     return date.toISOString().split('T')[0];
 }
 
+// setting "15.00 PM Report Limit Admission" (LimitJam3): bila mati, kolom Report Date disembunyikan dan tanggal laporan = tanggal transaksi
+let limitJam = true;
+$.ajax({
+    url: url_api + '/setting',
+    headers: { "Authorization": `Bearer ${window.token}`, "X-Client-Domain": myDomain },
+    success: function (response) {
+        limitJam = response.LimitJam3?.boolval == 1;
+        $('#tanggal_laporan').closest('.col-md').toggleClass('d-none', !limitJam);
+        updateReportDate();
+    }
+});
+
+// Report Date terisi otomatis dari jam server (bukan jam PC); setelah diubah manual, nilai pengguna yang dipakai
+let reportManual = false;
+document.getElementById('tanggal_laporan').addEventListener('change', e => { reportManual = e.target.value !== ''; });
+
 function updateReportDate() {
     const selectedDate = document.getElementById('tanggal').value;
-    const reportInput = document.getElementById('tanggal_laporan');
 
     if (!selectedDate) return;
 
-    const now = new Date();
-    const hour = now.getHours();
+    reportManual = false;
+    $.ajax({
+        url: url_api + '/setting/time',
+        data: { tz: new Date().getTimezoneOffset() },
+        headers: { "Authorization": `Bearer ${window.token}`, "X-Client-Domain": myDomain },
+        success: function (now) {
+            if (reportManual) return;
+            let baseDate = new Date(selectedDate);
 
-    let baseDate = new Date(selectedDate);
+            // Jika jam >= 15, tambah 1 hari
+            if (limitJam && now.time >= '15:00:00') {
+                baseDate.setDate(baseDate.getDate() + 1);
+            }
 
-    // Jika jam >= 15, tambah 1 hari
-    if (hour >= 15) {
-        baseDate.setDate(baseDate.getDate() + 1);
-    }
-
-    reportInput.value = formatDate(baseDate);
+            document.getElementById('tanggal_laporan').value = formatDate(baseDate);
+        }
+    });
 }
+
+// modal dibuka lagi (mis. setelah lewat pukul 15:00): segarkan isian otomatis
+document.getElementById('modalTransaksiBaru').addEventListener('show.bs.modal', () => { if (!reportManual) updateReportDate(); });
 
 // Trigger saat date berubah
 document.getElementById('tanggal').addEventListener('change', updateReportDate);
@@ -382,7 +425,8 @@ $('#btnSubmit').click(function (e) {
     data: JSON.stringify({ 
       id_profile: idPelanggan,
       date: tanggal,
-      report_date: tanggal_laporan,
+      report_date: reportManual ? tanggal_laporan : null,
+      tz: new Date().getTimezoneOffset(),
       branch: cabang,
       tipe: tipeTransaksi,
       guide: $('#guideTrans').val() || null,
@@ -670,4 +714,55 @@ function initSelect2() {
     },
     placeholder: 'Choose Source of fund'
   });
+}
+// setelah Edit Contact tersimpan (js/pages/contact-edit.js): pilihan kontak mengikuti data terbaru
+window.afterContactSaved = function (id, data) {
+  if ($('#kontak').val() != id) return;
+  $('#kontak').empty().append(new Option(`${data.kode} - ${data.nama}`, id, true, true)).trigger('change');
+};
+
+// Compliance alert pelanggan terpilih (DTTOT, negara black / grey list, pekerjaan PEP, threshold): tiap baris menyebut sumbernya.
+// Tampil selama pelanggan itu dipilih.
+// Berlaku untuk pelanggan lama dan baru (kontak baru otomatis terpilih), dan diperbarui setelah Edit Contact. Hanya peringatan.
+function showRiskAlert(id) {
+  const $box = $('#riskAlert').addClass('d-none');
+  riskUsage = null;
+  updateTxAlert();
+  if (!id) return;
+  $.ajax({
+    url: url_api + '/profile/risk/' + id,
+    headers: { "Authorization": `Bearer ${window.token}`, "X-Client-Domain": myDomain },
+    success: function (risk) {
+      if ($('#kontak').val() != id) return; // pilihan sudah berganti
+      riskUsage = { limits: risk.limits, usage: risk.usage, nearRatio: risk.nearRatio };
+      updateTxAlert();
+      if (!risk.alerts.length) return;
+      const style = { critical: 'alert-danger', high: 'alert-warning', medium: 'alert-info' }[risk.level];
+      const title = { critical: 'Critical compliance risk', high: 'High compliance risk', medium: 'Compliance check needed' }[risk.level];
+      $('#riskAlertTitle').text(title);
+      $('#riskAlertList').empty().append(risk.alerts.map(a => $('<li>').append($('<strong>').text(a.source + ': '), document.createTextNode(a.label))));
+      $box.removeClass('d-none alert-danger alert-warning alert-info').addClass(style);
+    }
+  });
+}
+
+// Dampak transaksi yang sedang diisi terhadap batas threshold: bila total beli / jual 30 hari pelanggan ditambah transaksi ini
+// melewati batas (merah) atau mencapai nearRatio batas (kuning), alert tampil di bagian paling bawah modal, tepat di atas Submit.
+// Yang sudah melewati batas sebelum transaksi ini sudah tampil di alert atas.
+var riskUsage = null; // { limits: { buy, sell }, usage: { buy, sell }, nearRatio } pelanggan terpilih, dari /profile/risk
+function updateTxAlert() {
+  const $box = $('#riskTxAlert').addClass('d-none');
+  const tipe = currentTipe();
+  let current = 0;
+  $('#tabelDetail .subtotal').each(function () { current += parseFloat($(this).val().replace(/\./g, '').replace(',', '.')) || 0; });
+  const limit = riskUsage && Number(riskUsage.limits[tipe]);
+  if (!limit || current <= 0) return;
+  const before = riskUsage.usage[tipe], after = before + current;
+  const exceed = after > limit;
+  if (before > limit || (!exceed && after < limit * riskUsage.nearRatio)) return;
+  const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+  $('#riskTxAlertText').text(`Threshold: this ${tipe} transaction (${rp(current)}) brings the customer's total in the last 30 days to ${rp(after)} `
+    + `(${Math.round(after / limit * 100)}% of the limit ${rp(limit)}). `
+    + (exceed ? 'It will exceed the threshold, so a KYC document will be requested on Submit.' : 'It is close to the threshold.'));
+  $box.toggleClass('alert-danger', exceed).toggleClass('alert-warning', !exceed).removeClass('d-none');
 }

@@ -34,10 +34,14 @@ function exportToExcel({
   // same sheet (e.g. one per account in a Ledger report). When provided,
   // `data`/`keys` are ignored.
   sections = null,
+
+  // optional: rows written above the tables (report title, filters) and column widths in characters
+  titleRows = [],
+  columnWidths = null,
 } = {}) {
   const hasSections = Array.isArray(sections) && sections.length > 0;
 
-  const worksheetData = [];
+  const worksheetData = titleRows.length ? [...titleRows, []] : [];
   const merges = [];
 
   if (hasSections) {
@@ -100,6 +104,10 @@ function exportToExcel({
 
   if (merges.length) {
     worksheet["!merges"] = merges;
+  }
+
+  if (columnWidths) {
+    worksheet["!cols"] = columnWidths.map((wch) => ({ wch }));
   }
 
   const workbook = XLSX.utils.book_new();

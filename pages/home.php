@@ -125,7 +125,7 @@
 <!-- Forex Trend -->
 <div class="row" id="boxForexTrend">
   <div class="col-md mb-4 mb-md-0">
-    <div class="card dash-card">
+    <div class="card dash-card h-100">
       <div class="card-header d-flex justify-content-between">
         <div class="dash-card-head">
           <span class="dash-card-icon"><i class="icon-base ti tabler-trending-up"></i></span>
@@ -182,7 +182,7 @@
           </div>
         </div>
       </div>
-      <div class="card-body">
+      <div class="card-body dash-chart-body">
         <div class="row">
           <div class="col mb-1">
             <select id="cabangTR" class="form-select"></select>
@@ -199,7 +199,7 @@
             <div id="earningReportsTabsSales"></div>
           </div>
           <div class="tab-pane fade show active" id="navs-profit-id" role="tabpanel">
-            <div id="earningReportsTabsProfit"></div>
+            <div id="earningReportsTabsProfit" class="dash-chart-fill"></div>
           </div>
           <div class="tab-pane fade" id="navs-income-id" role="tabpanel">
             <div id="earningReportsTabsIncome"></div>

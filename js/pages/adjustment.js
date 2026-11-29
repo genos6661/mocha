@@ -1049,7 +1049,7 @@ $('#sbmTambah').click(function (e) {
       "X-Client-Domain": myDomain,
       "Authorization": `Bearer ${window.token}`
     },
-    data: JSON.stringify(data),
+    data: JSON.stringify({ ...data, tz: new Date().getTimezoneOffset() }), // zona PC; jamnya dari server
     success: function (response) {
       $('#modalTambah .modal-body').find('input, textarea').val('').prop('checked', false);
       $('#modalTambah .modal-body').find('select').val(null).trigger('change');

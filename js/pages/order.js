@@ -516,8 +516,6 @@ $('#sbmProses').click(async function (e) {
 
     const id = $('#idProses').val();
     const namaPelanggan = $('#namaPelanggan').val();
-    const now = new Date();
-    const localTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
     await checkDTTOT(namaPelanggan);
     $.ajax({
         url: url_api + '/transaction/' + id,
@@ -529,7 +527,7 @@ $('#sbmProses').click(async function (e) {
             "X-Client-Domain": myDomain
         },
         data: JSON.stringify({
-            localTime: localTime
+            tz: new Date().getTimezoneOffset()
         }),
         success: function (response) {
             offset = 0;

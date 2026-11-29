@@ -318,3 +318,9 @@
   background: rgba(255, 255, 255, 0.2);
   border-color: transparent;
 }
+
+/* Grafik Transactions Reports mengisi sisa tinggi kartu, yang tingginya mengikuti kartu Forex Trend */
+.dash-chart-body { display: flex; flex-direction: column; }
+.dash-chart-body .tab-content { flex: 1 1 auto; display: flex; flex-direction: column; }
+.dash-chart-body .tab-content > .tab-pane.active { flex: 1 1 auto; display: flex; flex-direction: column; }
+.dash-chart-fill { flex: 1 1 auto; min-height: 260px; }

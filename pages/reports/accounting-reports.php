@@ -8,7 +8,7 @@
     <span class="settings-head-icon rl-head-icon"><i class="icon-base ti tabler-receipt-dollar"></i></span>
     <div>
       <h4 class="mb-1">Accounting Reports</h4>
-      <p class="text-body-secondary mb-0">Ledger and transaction reports. Pick a report to set its filter and open it. <span class="rl-count">4 reports</span></p>
+      <p class="text-body-secondary mb-0">Ledger and transaction reports. Pick a report to set its filter and open it. <span class="rl-count">5 reports</span></p>
     </div>
   </div>
 
@@ -39,6 +39,16 @@
         <div class="rl-text">
           <h5 class="rl-title">Transactions Detail</h5>
           <p class="rl-desc">Detail reports to transaction (per Valas)</p>
+        </div>
+        <i class="icon-base ti tabler-chevron-right rl-arrow"></i>
+      </div>
+    </div>
+    <div class="col-xl-4 col-md-6 col-12">
+      <div class="rl-card" role="button" tabindex="0" onclick="location.href='/cash-flow'">
+        <span class="rl-icon"><i class="icon-base ti tabler-cash"></i></span>
+        <div class="rl-text">
+          <h5 class="rl-title">Daily Cash Flow</h5>
+          <p class="rl-desc">Arus Kas Harian</p>
         </div>
         <i class="icon-base ti tabler-chevron-right rl-arrow"></i>
       </div>

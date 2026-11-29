@@ -1111,7 +1111,7 @@ $('#sbmTambah').click(function (e) {
 	        "Authorization": `Bearer ${window.token}`,
 	        "X-Client-Domain": myDomain
 	    },
-	    data: JSON.stringify(formData), 
+	    data: JSON.stringify({ ...formData, tz: new Date().getTimezoneOffset() }), // zona PC; jamnya dari server 
 	    success: function (response) {
 	    	const today = new Date().toISOString().split('T')[0];
 	        // pilihan Cash In/Out & Dividen kembali ke bawaan HTML (Cash Out, Dividen mati), bukan dikosongkan
