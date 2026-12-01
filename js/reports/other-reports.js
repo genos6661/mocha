@@ -144,6 +144,7 @@ modalFilter.addEventListener('shown.bs.modal', event => {
     const isLogs = nama === 'Logs Reports';
 
     $('#filter input, #filter select').val(null).trigger('change');
+    $('#transactionOnly, #thresholdOnly').prop('checked', false); // val(null) tidak mematikan saklar
 
     $('#judulFilter').text(nama);
     $('#urlToGo').val(url);
@@ -257,6 +258,7 @@ $('#sbmFilter').click(function (e) {
   const sort_by = $('#sort_by').val();
   const sort_dir = $('#sort_dir').val();
   const threshold = !$('#boxShowThreshold').hasClass('d-none') && $('#thresholdOnly').is(':checked') ? 1 : 0;
+  const withTransaction = !$('#boxShowThreshold').hasClass('d-none') && $('#transactionOnly').is(':checked');
   const tipeLog = $('#tipeLog').val();
   const aktivitasLog = $('#aktivitasLog').val();
   const emailLog = $('#emailLog').val();
@@ -270,6 +272,7 @@ $('#sbmFilter').click(function (e) {
     if (cabang) params.append('cabang', cabang);
     if (negara) params.append('negara', negara);
     if (threshold) params.append('threshold_only', 1);
+    if (withTransaction) params.append('with_transaction', 1);
     if (sort_by) params.append('sort_by', sort_by);
     if (sort_dir) params.append('sort_dir', sort_dir);
   } else {
