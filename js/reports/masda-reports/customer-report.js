@@ -7,6 +7,7 @@ let searchTimeout = null;
 let count = 1;
 let exportData = [];
 let isExporting = false;
+let activeRequest = null;
 
 const headers = [
   "No",
@@ -90,7 +91,8 @@ $(document).ready(function() {
           };
         }
       },
-      placeholder: 'Choose Country'
+      placeholder: 'Choose Country',
+      allowClear: true
   });
 
   $('#rangeFilter').on('change', function () {
@@ -106,6 +108,13 @@ $(document).ready(function() {
     searchTimeout = setTimeout(() => {
       loadData(true); 
     }, 1000);
+  });
+
+  $('#resetFilter').on('click', function () {
+    $('#startDate, #endDate').val('');
+    $('#rangeFilter').val('all').trigger('change');
+    $('#cabangFilter, #negara, #sort_by, #sort_dir').val(null).trigger('change');
+    $('#thresholdOnly').prop('checked', false);
   });
 
   loadHeader();
@@ -311,15 +320,34 @@ function updateDateRangeSelector(selectedValue) {
   $('#endDate').val(endDate);
 }
 
-function loadData(reset = false) {
-  if (isLoading || !hasMoreData) return;
-  isLoading = true;
+// parameter permintaan data; dipakai tampilan dan ekspor supaya filternya selalu sama
+function reportParams(from) {
+  const params = new URLSearchParams();
+  if (start) params.append("start_date", start);
+  if (end) params.append("end_date", end);
+  if (cabang) params.append("cabang", cabang);
+  if (negara) params.append("negara", negara);
+  if (thresholdOnly == 1) params.append("threshold_only", 1);
+  if (sort_by) params.append("sort_by", sort_by);
+  if (sort_dir) params.append("sort_dir", sort_dir);
+  if ($('#searchLog').val()) params.append("search", $('#searchLog').val());
+  params.append("offset", from);
+  params.append("limit", limit);
+  return params;
+}
 
+function loadData(reset = false) {
+  // filter / pencarian baru: batalkan permintaan lama dan mulai lagi dari baris pertama
   if (reset) {
+    if (activeRequest) activeRequest.abort();
     offset = 0;
+    count = 1;
     hasMoreData = true;
+    isLoading = false;
     $('#tabelData tbody').empty();
   }
+  if (isLoading || !hasMoreData) return;
+  isLoading = true;
 
   Loading.standard({
     backgroundColor: 'rgba(' + window.Helpers.getCssVar('black-rgb') + ', 0.5)',
@@ -337,20 +365,8 @@ function loadData(reset = false) {
   let notiflixBlock = document.querySelector('.notiflix-loading');
   if (notiflixBlock) notiflixBlock.innerHTML = customSpinnerHTML;
 
-  const params = new URLSearchParams();
-  if (start) params.append("start_date", start);
-  if (end) params.append("end_date", end);
-  if (cabang) params.append("cabang", cabang);
-  if (negara) params.append("negara", negara);
-  if (thresholdOnly == 1) params.append("threshold_only", 1);
-  if (sort_by) params.append("sort_by", sort_by);
-  if (sort_dir) params.append("sort_by", sort_dir);
-  if ($('#searchLog').val()) params.append("search", $('#searchLog').val());
-  params.append("offset", offset);
-  params.append("limit", limit);
-
-  $.ajax({
-    url: url_api + `/master-report/customer?${params.toString()}`,
+  activeRequest = $.ajax({
+    url: url_api + `/master-report/customer?${reportParams(offset)}`,
     type: 'GET',
     headers: {
       "Authorization": `Bearer ${window.token}`,
@@ -366,7 +382,6 @@ function loadData(reset = false) {
           tbody.append('<tr><td colspan="9" class="text-center">Customer Data Not Found</td></tr>');
         }
         hasMoreData = false;
-        $('.table-responsive').off('scroll');
       } else {
         details.forEach(function (item) {
           const row = `
@@ -392,7 +407,6 @@ function loadData(reset = false) {
 
         if (offset >= response.total_count) {
           hasMoreData = false;
-          $('.table-responsive').off('scroll');
         }
       }
 
@@ -401,7 +415,8 @@ function loadData(reset = false) {
         Loading.remove();
       }
     },
-    error: function (xhr) {
+    error: function (xhr, status) {
+      if (status === 'abort') return;
       notif.fire({
         icon: 'error',
         text: xhr.responseJSON?.message || "Error load data"
@@ -447,7 +462,6 @@ $('#sbmFilter').click(function (e) {
 
   window.history.pushState({}, '', finalUrl);
 
-  hasMoreData = true;
   loadHeader();
   loadData(true);
   $('#modalFilter').modal('hide');
@@ -469,20 +483,8 @@ function loadAllDataForExport() {
 
     function fetchNext() {
 
-      const params = new URLSearchParams();
-      if (start) params.append("start_date", start);
-      if (end) params.append("end_date", end);
-      if (cabang) params.append("cabang", cabang);
-      if (negara) params.append("negara", negara);
-      if (sort_by) params.append("sort_by", sort_by);
-      if (sort_dir) params.append("sort_dir", sort_dir);
-      if ($('#searchLog').val()) params.append("search", $('#searchLog').val());
-
-      params.append("offset", offsetExport);
-      params.append("limit", limitExport);
-
       $.ajax({
-        url: url_api + `/master-report/customer?${params.toString()}`,
+        url: url_api + `/master-report/customer?${reportParams(offsetExport)}`,
         type: 'GET',
         headers: {
           "Authorization": `Bearer ${window.token}`,

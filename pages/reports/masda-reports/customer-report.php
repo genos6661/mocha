@@ -68,7 +68,7 @@
     <p class="h4 text-center mb-0 spectral" id="namaPT"></p>
     <p class="h2 text-center mb-0 dm-serif-text-regular text-primary">Customer Report</p>
     <p class="h5 text-center text-secondary spectral mb-1">Laporan data pelanggan</p>
-    <p class="h5 text-center mb-1 text-secondary national-park d-none" id="range"></p>
+    <p class="h5 text-center mb-1 text-secondary national-park" id="range"></p>
     <p class="h5 text-center mb-1 text-secondary national-park d-none" id="cabang"></p>
     <p class="h6 text-center text-secondary national-park fst-italic d-none" id="email"></p>
   </div>
@@ -121,6 +121,7 @@
         <div class="mb-3">
           <label for="rangeFilter" class="form-label">Simple Range</label>
           <select id="rangeFilter" class="form-select">
+            <option value="all">All Time</option>
             <option value="today">Today</option>
             <option value="week">This Week</option>
             <option value="month">This Month (Default)</option>
@@ -207,4 +208,4 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@2.3.3/dist/html2canvas-pro.min.js"></script>
-<script src="js/reports/masda-reports/customer-report.js" type="text/javascript"></script>
+<script src="js/reports/masda-reports/customer-report.js?v=<?= filemtime(__DIR__ . '/../../../js/reports/masda-reports/customer-report.js') ?>" type="text/javascript"></script>
