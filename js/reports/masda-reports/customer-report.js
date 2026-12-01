@@ -1,4 +1,4 @@
-let start, end, cabang, negara, thresholdOnly, sort_by, sort_dir, parsedSetting;
+let start, end, cabang, negara, thresholdOnly, transactionOnly, sort_by, sort_dir, parsedSetting;
 let offset = 0;
 const limit = 50;
 let isLoading = false;
@@ -114,7 +114,7 @@ $(document).ready(function() {
     $('#startDate, #endDate').val('');
     $('#rangeFilter').val('all').trigger('change');
     $('#cabangFilter, #negara, #sort_by, #sort_dir').val(null).trigger('change');
-    $('#thresholdOnly').prop('checked', false);
+    $('#thresholdOnly, #transactionOnly').prop('checked', false);
   });
 
   loadHeader();
@@ -130,6 +130,7 @@ function getUrlParams() {
         cabang: params.get("cabang"),
         negara: params.get("negara"),
         thresholdOnly: params.get("threshold_only"),
+        transactionOnly: params.get("with_transaction"),
         sort_by: params.get("sort_by"),
         sort_dir: params.get("sort_dir")
     };
@@ -186,6 +187,7 @@ function loadHeader() {
     cabang = params.cabang;
     negara = params.negara;
     thresholdOnly = params.thresholdOnly;
+    transactionOnly = params.transactionOnly;
     sort_by = params.sort_by;
     sort_dir = params.sort_dir;
 
@@ -328,6 +330,7 @@ function reportParams(from) {
   if (cabang) params.append("cabang", cabang);
   if (negara) params.append("negara", negara);
   if (thresholdOnly == 1) params.append("threshold_only", 1);
+  if (transactionOnly == 1) params.append("with_transaction", 1);
   if (sort_by) params.append("sort_by", sort_by);
   if (sort_dir) params.append("sort_dir", sort_dir);
   if ($('#searchLog').val()) params.append("search", $('#searchLog').val());
@@ -444,6 +447,7 @@ $('#sbmFilter').click(function (e) {
   const cabangFil = $('#cabangFilter').val() || null;
   const negaraFil = $('#negara').val() || null;
   const threshold = $('#thresholdOnly').is(':checked') ? 1 : 0;
+  const withTransaction = $('#transactionOnly').is(':checked');
   const sort_byFil = $('#sort_by').val() || null;
   const sort_dirFil = $('#sort_dir').val() || null;
   const baseUrl = $('#urlToGo').val() || 'customer-report';
@@ -455,6 +459,7 @@ $('#sbmFilter').click(function (e) {
   if (cabangFil) params.append('cabang', cabangFil);
   if (negaraFil) params.append('negara', negaraFil);
   if (threshold && threshold == 1) params.append('threshold_only', 1);
+  if (withTransaction) params.append('with_transaction', 1);
   if (sort_byFil) params.append('sort_by', sort_byFil);
   if (sort_dirFil) params.append('sort_dir', sort_dirFil);
 

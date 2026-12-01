@@ -170,9 +170,15 @@
           </select>
         </div>
         <div class="mb-1 d-flex justify-content-end">
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="thresholdOnly">
-            <label class="form-check-label" for="thresholdOnly">Show Exceeded Threshold Only</label>
+          <div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="transactionOnly">
+              <label class="form-check-label" for="transactionOnly">Only Show Customers with Transactions</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="thresholdOnly">
+              <label class="form-check-label" for="thresholdOnly">Show Exceeded Threshold Only</label>
+            </div>
           </div>
         </div>
       </div>
